@@ -1,0 +1,165 @@
+
+
+HTML
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <title>香港稅務極限挑戰 - 老師最終版</title>
+    <style>
+        :root { --direct: #ff4757; --indirect: #3498db; --bg: #1e272e; --accent: #ffa502; }
+        body { font-family: 'Arial', 'Microsoft JhengHei', sans-serif; background: var(--bg); color: white; display: flex; flex-direction: column; align-items: center; margin: 0; overflow: hidden; height: 100vh; }
+        
+        .header { width: 100%; max-width: 900px; display: flex; justify-content: space-around; padding: 20px; background: rgba(0,0,0,0.8); z-index: 10; border-bottom: 2px solid #444; }
+        .stat-box { text-align: center; }
+        .stat-val { font-size: 2.2rem; font-weight: bold; color: var(--accent); display: block; }
+        .stat-label { font-size: 0.8rem; color: #aaa; }
+
+        #overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--bg); display: flex; flex-direction: column; justify-content: center; align-items: center; z-index: 100; text-align: center; padding: 40px; box-sizing: border-box; }
+        #start-btn { padding: 25px 60px; font-size: 2.5rem; background: var(--direct); color: white; border: none; border-radius: 50px; cursor: pointer; box-shadow: 0 0 30px var(--direct); font-weight: bold; }
+        
+        .fail-text { font-size: 3.5rem; color: #ff4757; font-weight: bold; line-height: 1.4; text-shadow: 0 0 20px rgba(255,0,0,0.5); margin-bottom: 30px; }
+
+        .game-container { display: flex; gap: 30px; margin: 30px; width: 95%; max-width: 1100px; flex: 1; }
+        .tax-items { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 420px; align-content: start; }
+        .tax-card { background: #57606f; padding: 18px; border-radius: 10px; cursor: grab; text-align: center; font-weight: bold; font-size: 1.1rem; border: 2px solid transparent; box-shadow: 0 4px 0 #2f3542; }
+        
+        .drop-zones { display: flex; flex-direction: column; gap: 20px; flex: 1; }
+        .zone { min-height: 200px; border-radius: 20px; padding: 20px; display: flex; flex-wrap: wrap; gap: 10px; align-content: flex-start; border: 4px dashed rgba(255,255,255,0.2); }
+        #direct-zone { background: rgba(255, 71, 87, 0.1); border-color: var(--direct); }
+        #indirect-zone { background: rgba(52, 152, 219, 0.1); border-color: var(--indirect); }
+        .zone-title { width: 100%; font-size: 1.8rem; font-weight: bold; margin-bottom: 10px; }
+
+        .fade-out { opacity: 0; transform: translateY(50px) scale(0); transition: 0.5s; pointer-events: none; }
+        .wrong-shake { animation: shake 0.3s; }
+        @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-15px); } 75% { transform: translateX(15px); } }
+    </style>
+</head>
+<body>
+
+    <div id="overlay">
+        <div id="content">
+            <h1 style="font-size: 3rem; margin-bottom: 20px;">⚡ 香港稅務 15 強配對挑戰 ⚡</h1>
+            <p style="font-size: 1.2rem; color: #ccc; margin-bottom: 40px;">✅ 答對 +10 | ❌ 答錯 -10 | <b>低於 50 分者：落堂做到合格先准小息！</b></p>
+            <button id="start-btn">開始挑戰</button>
+        </div>
+    </div>
+
+    <div class="header">
+        <div class="stat-box"><span class="stat-label">時間</span><span id="timer" class="stat-val">05:00</span></div>
+        <div class="stat-box"><span class="stat-label">得分</span><span id="score" class="stat-val">0</span></div>
+        <div class="stat-box"><span class="stat-label">進度</span><span id="progress" class="stat-val">0/15</span></div>
+    </div>
+
+    <div class="game-container">
+        <div class="tax-items" id="tax-pool">
+            <div class="tax-card" draggable="true" id="t1" data-type="direct">薪俸稅</div>
+            <div class="tax-card" draggable="true" id="t2" data-type="direct">利得稅</div>
+            <div class="tax-card" draggable="true" id="t3" data-type="direct">物業稅</div>
+            
+            <div class="tax-card" draggable="true" id="t4" data-type="indirect">印花稅</div>
+            <div class="tax-card" draggable="true" id="t5" data-type="indirect">博彩稅</div>
+            <div class="tax-card" draggable="true" id="t6" data-type="indirect">煙草稅</div>
+            <div class="tax-card" draggable="true" id="t7" data-type="indirect">酒店房租稅</div>
+            <div class="tax-card" draggable="true" id="t8" data-type="indirect">飛機乘客離境稅</div>
+            <div class="tax-card" draggable="true" id="t9" data-type="indirect">汽車首次登記稅</div>
+            <div class="tax-card" draggable="true" id="t10" data-type="indirect">酒類稅</div>
+            <div class="tax-card" draggable="true" id="t11" data-type="indirect">差餉</div>
+            <div class="tax-card" draggable="true" id="t12" data-type="indirect">石油產品稅</div>
+            <div class="tax-card" draggable="true" id="t13" data-type="indirect">地租</div>
+            <div class="tax-card" draggable="true" id="t14" data-type="indirect">專利稅</div>
+            <div class="tax-card" draggable="true" id="t15" data-type="indirect">碳稅 (模擬項目)</div>
+        </div>
+
+        <div class="drop-zones">
+            <div class="zone" id="direct-zone" data-target="direct">
+                <div class="zone-title" style="color:var(--direct)">直接稅 (Direct Tax)</div>
+            </div>
+            <div class="zone" id="indirect-zone" data-target="indirect">
+                <div class="zone-title" style="color:var(--indirect)">間接稅 (Indirect Tax)</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let score = 0, time = 300, progress = 0, gameActive = false, audioCtx;
+
+        function playSfx(freq, type, dur = 0.2) {
+            if(!audioCtx) return;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+            osc.type = type;
+            gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+            osc.connect(gain); gain.connect(audioCtx.destination);
+            osc.start(); osc.stop(audioCtx.currentTime + dur);
+        }
+
+        function playMusic() {
+            let beat = 0;
+            const bgmLoop = setInterval(() => {
+                if(!gameActive) { clearInterval(bgmLoop); return; }
+                playSfx(beat % 4 === 0 ? 95 : 135, 'square', 0.1);
+                beat++;
+            }, 250);
+        }
+
+        document.getElementById('start-btn').onclick = () => {
+            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            document.getElementById('overlay').style.display = 'none';
+            gameActive = true;
+            playMusic();
+            const timer = setInterval(() => {
+                time--;
+                document.getElementById('timer').textContent = `${Math.floor(time/60).toString().padStart(2,'0')}:${(time%60).toString().padStart(2,'0')}`;
+                if (time <= 0 || progress >= 15) {
+                    clearInterval(timer); gameActive = false;
+                    showResult();
+                }
+            }, 1000);
+        };
+
+        function showResult() {
+            const overlay = document.getElementById('overlay');
+            const content = document.getElementById('content');
+            overlay.style.display = 'flex';
+            if (score < 50) {
+                content.innerHTML = `<div class="fail-text">唔合格😅，<br>一陣唔該落堂做到合格先小息😄</div>
+                                     <div style="font-size:2.5rem; color:#ffa502;">你的得分：${score}</div>
+                                     <button onclick="location.reload()" style="margin-top:40px; padding:15px 40px; font-size:1.5rem; cursor:pointer; border-radius:50px; background:white; color:black; border:none; font-weight:bold;">重新挑戰</button>`;
+            } else {
+                content.innerHTML = `<h1 style="font-size:5rem; color:#2ecc71;">及格！👑</h1>
+                                     <div style="font-size:2.5rem; margin-bottom:20px;">最終得分：${score}</div>
+                                     <button onclick="location.reload()" style="margin-top:30px; padding:15px 40px; cursor:pointer; border-radius:50px; background:#2ecc71; color:white; border:none; font-weight:bold;">完成遊戲</button>`;
+            }
+        }
+
+        document.querySelectorAll('.tax-card').forEach(card => {
+            card.ondragstart = (e) => e.dataTransfer.setData('id', e.target.id);
+        });
+
+        document.querySelectorAll('.zone').forEach(zone => {
+            zone.ondragover = (e) => e.preventDefault();
+            zone.ondrop = (e) => {
+                if(!gameActive) return;
+                const id = e.dataTransfer.getData('id');
+                const el = document.getElementById(id);
+                if (!el) return;
+
+                if (el.dataset.type === zone.dataset.target) {
+                    zone.appendChild(el); el.draggable = false; el.style.background = "#2ecc71"; el.style.boxShadow = "none";
+                    score += 10; progress++; playSfx(880, 'sine');
+                } else {
+                    score -= 10;
+                    el.classList.add('fade-out'); setTimeout(() => el.remove(), 500);
+                    progress++; playSfx(110, 'sawtooth', 0.4);
+                    document.body.classList.add('wrong-shake'); setTimeout(() => document.body.classList.remove('wrong-shake'), 300);
+                }
+                document.getElementById('score').textContent = score;
+                document.getElementById('progress').textContent = `${progress}/15`;
+            };
+        });
+    </script>
+</body>
+</html>
